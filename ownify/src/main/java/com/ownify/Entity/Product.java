@@ -1,5 +1,6 @@
 package com.ownify.Entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonIncludeProperties;
 import jakarta.persistence.CascadeType;
@@ -56,7 +57,8 @@ public class Product {
     private User user;
 
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL)
-    @JsonIgnoreProperties("product")
+    // never serialise who saved a product: it would expose other users' e-mail addresses
+    @JsonIgnore
     private List<Wishlist> wishlistItems;
 
    
