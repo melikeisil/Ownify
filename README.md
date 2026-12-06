@@ -1,17 +1,21 @@
 # Ownify
-Ownify is a modern web application that enables users to register, log in, add and list products, manage wishlists, and communicate via messaging. The backend is built with Spring Boot, while the frontend uses static HTML, CSS, and JavaScript files for a responsive and user-friendly experience.
+Ownify is a marketplace web application: users register, post listings with photos, browse and filter the shop, save items to a wishlist and message sellers directly. The backend is built with Spring Boot, while the frontend uses static HTML, CSS, and JavaScript files.
+
+![Ownify shop](docs/screenshots/shop.jpg)
 
 ---
 
 ## Features
 
-- **User Authentication:** Register, log in, and log out securely.
-- **Product Management:** Add, view, and list products with category filtering.
-- **Wishlist:** Add products to a personal wishlist for easy access later.
-- **Messaging:** Communicate with other users via a built-in messaging system.
-- **Dashboard:** Personalized dashboard for managing your products and settings.
-- **Static Pages:** About Us, FAQs, Customer Support, and more.
-- **Responsive Design:** Modern UI with static resources.
+- **User Authentication:** Register, log in and log out; passwords are hashed with BCrypt.
+- **Listings:** Post an ad with title, category, brand, location, price and photos (at least one photo is required).
+- **Shop:** Filter by category, brand, location and price, and search from the header on any page.
+- **Wishlist:** Save listings and remove them again.
+- **Messaging:** One-to-one buyer–seller conversations, stored in the database ("Message Seller" on a listing).
+- **Dashboard:** See and delete your own listings; update your name and phone number in Settings.
+- **Seller phone:** Shown only to signed-in users.
+- **Sample data:** 12 demo listings are added on first start so a fresh install has something to browse.
+- **Static Pages:** About Us, FAQs and Customer Support.
 
 ---
 
@@ -35,8 +39,8 @@ Ownify/
     │   │       ├── static/          # Static files (index.html, CSS, JS, images)
     │   │       └── application.properties # App configuration
     │   └── test/                    # Test files
-    ├── pom.xml                      # Maven dependencies
-    └── mvnw, mvnw.cmd               # Maven wrapper
+    ├── uploads/                     # Photos uploaded with listings (created at runtime, not in git)
+    └── pom.xml                      # Maven dependencies
 ```
 
 ---
@@ -45,7 +49,7 @@ Ownify/
 
 ### Prerequisites
 - **Java 17** or higher
-- **Maven 3.6+**
+- **Maven 3.6+** (the repository does not include the Maven wrapper)
 - (Optional) An IDE such as IntelliJ IDEA, Eclipse, or VS Code
 
 ### Installation
@@ -67,7 +71,6 @@ Ownify/
    ```
    mvn clean install
    ```
-   (or `./mvnw clean install` without a local Maven installation)
 
 4. **Run the Application**
    ```
@@ -79,6 +82,8 @@ Ownify/
    - Homepage: [http://localhost:8080/](http://localhost:8080/)
    - Login/Register: `/signin`, `/signup`
    - Dashboard: `/dashboard`
+   - Post an ad: `/adPosting`
+   - Messages: `/messaging`
    - Wishlist: `/wishlist`
    - Shop: `/shop`
    - About: `/about`
@@ -90,10 +95,25 @@ Ownify/
 ## Usage
 
 - **Register** a new user or **log in** with existing credentials.
-- **Add products** from the dashboard and view them in the shop.
-- **Add products to your wishlist** for quick access.
-- **Send and receive messages** with other users.
-- **Navigate** through static pages for more information.
+- **Post an ad** from the dashboard; add at least one photo (JPG, PNG, WEBP or GIF, up to 6).
+- **Browse the shop**, filter it or search, and open a listing for details.
+- **Add listings to your wishlist** for quick access.
+- **Message the seller** from a listing; your conversations are under Messages (⋯ shows all of them).
+- **Add your phone number** in Settings if you want signed-in buyers to be able to call you.
+
+The 12 sample listings belong to an "Ownify Demo Store" account with a random password, so nobody can sign in as it. A message to the demo store gets one automatic reply.
+
+> **Forgot password:** e-mail delivery is not set up yet, so password reset by e-mail is not available. Signed-in users can change their password in Settings.
+
+## Screenshots
+
+| Listing detail | Messages |
+|---|---|
+| ![Listing detail](docs/screenshots/product.jpg) | ![Messages](docs/screenshots/messages.jpg) |
+| **Seller dashboard** | **Posting an ad** |
+| ![Seller dashboard](docs/screenshots/dashboard.jpg) | ![Posting an ad](docs/screenshots/post.jpg) |
+
+*Screens from the app running locally with test accounts and the seeded sample listings.*
 
 ---
 
@@ -119,6 +139,8 @@ Ownify/
   - You can change database settings in `ownify/src/main/resources/application.properties`.
 - **Static Files:**
   - All static resources (HTML, CSS, JS) are located in `src/main/resources/static/`.
+- **Uploaded photos:**
+  - Saved to `uploads/` in the working directory and served at `/uploads/...`. The folder is ignored by git.
 - **Port:**
   - The default port is `8080`. You can change it in `application.properties`.
 
@@ -144,8 +166,15 @@ No passwords are stored in `application.properties`; they are read from the envi
 
 - `GET /api/products` — List all products
 - `GET /api/categories` — List all categories
-- `POST /api/products` — Add a new product
+- `POST /api/upload-images` — Upload listing photos (multipart field `images`; requires login)
+- `POST /api/products` — Add a new product (requires login and at least one uploaded photo)
 - `GET /api/products/{id}` — Get product details
+- `GET /api/products/mine` — Your own listings (requires login)
+- `DELETE /api/products/{id}` — Delete a listing (owner only)
+- `GET /api/products/{id}/seller-phone` — Seller's phone number (requires login)
+- `GET /api/messages/conversations` — Your conversations (requires login)
+- `GET /api/messages/with/{userId}` — Messages with one user (requires login)
+- `POST /api/messages` — Send a message (JSON: `receiverId`, `content`; requires login)
 - `POST /api/users` — User registration (JSON: `firstName`, `lastName`, `email`, `password`)
 - `POST /api/login` — User login (JSON: `email`, `password`; starts a session)
 - `GET /api/users/{id}` — Get your own user record (requires login; only your own `id`)
@@ -166,14 +195,19 @@ Password hashes are never included in API responses.
 - Passwords are hashed with BCrypt and are never returned in API responses.
 - `GET/PUT /api/users/{id}` only allow access to your own record.
 - The session id is rotated on login.
-- Public product responses only include the seller's id and name.
-- Chat messages take the sender from the logged-in session and are rejected without one.
+- Public product responses only include the seller's id and name, and never list who saved a product to their wishlist.
+- Messages take the sender from the logged-in session; message responses contain only names, never e-mail addresses.
+- Only the owner can delete a listing; the seller's phone number is shown only to signed-in users.
+- Uploads accept only JPG, PNG, WEBP and GIF images and are stored under random file names.
+- User-written text (titles, descriptions, messages) is escaped before it is shown on a page.
 - Secrets are read from environment variables, and the H2 console is off by default.
 
 **Known limitations**
 - `SecurityConfig` currently ends with `anyRequest().permitAll()`. Access control is done manually in controllers by checking the `user` attribute in the HTTP session, and only where that check has been added.
 - CSRF protection is disabled on most paths, including `/api/**`, `/dashboard/**`, `/wishlist/**`, `/messaging/**`, `/login` and the WebSocket endpoints.
 - Session cookies are not marked secure (`server.servlet.session.cookie.secure=false`) so the app works over plain HTTP locally.
+- Uploaded photos are public to anyone who has their URL.
+- Password reset by e-mail is not implemented.
 
 **Planned improvements**
 - Proper Spring Security authentication and authorization rules
@@ -203,4 +237,4 @@ If you want to allow reuse, add a `LICENSE` file (for example MIT or Apache-2.0)
 
 ## Contact
 
-For questions, suggestions, or support, please open an issue or contact the maintainer.
+For questions, suggestions, or support, please open an issue or e-mail melikeisilutal@gmail.com.
