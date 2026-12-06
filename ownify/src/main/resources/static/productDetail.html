@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -450,6 +450,7 @@
             color: #007bff;
         }
     </style>
+    <script src="common.js"></script>
 </head>
 <body>
 
@@ -506,25 +507,25 @@
                 </button>
                 <div class="dropdown-content">
                     <div class="category-item">
-                        <a href="shop.html?category=computer-laptop" class="main-category">Computer & Laptop</a>
+                        <a href="shopPage.html?category=computer-laptop" class="main-category">Computer & Laptop</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=car" class="main-category">Car</a>
+                        <a href="shopPage.html?category=car" class="main-category">Car</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=smartphone" class="main-category">SmartPhone</a>
+                        <a href="shopPage.html?category=smartphone" class="main-category">SmartPhone</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=tv-appliances" class="main-category">TV & Homes Appliances</a>
+                        <a href="shopPage.html?category=tv-appliances" class="main-category">TV & Homes Appliances</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=electronic-accessories" class="main-category">Electronic Accessories</a>
+                        <a href="shopPage.html?category=electronic-accessories" class="main-category">Electronic Accessories</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=house" class="main-category">House</a>
+                        <a href="shopPage.html?category=house" class="main-category">House</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=land" class="main-category">Land</a>
+                        <a href="shopPage.html?category=land" class="main-category">Land</a>
                     </div>
                 </div>
             </div>
@@ -568,7 +569,7 @@
         
                 <div class="product-images">
                     <div class="main-image-container">
-                        <img id="mainImage" src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=600&h=350&fit=crop" alt="Product Image" class="main-image">
+                        <img id="mainImage" src="/images/no-image.svg" alt="Product Image" class="main-image">
                         <button class="zoom-icon" onclick="openImageModal()">
                             <i class="fas fa-search-plus"></i>
                         </button>
@@ -582,7 +583,7 @@
                     <div class="product-meta">
                         <div class="product-id">ID: <span id="productId"></span></div>
                         <div class="category">Category: <span id="productCategory"></span></div>
-                        <div class="condition">Condition: <span id="productCondition"></span></div>
+                        <div class="condition" id="conditionRow" style="display:none">Condition: <span id="productCondition"></span></div>
                         <div class="location">
                             <i class="fas fa-map-marker-alt"></i>
                             <span id="productLocation"></span>
@@ -595,7 +596,7 @@
                             <span class="original-price" id="originalPrice"></span>
                             <span class="discount" id="discount"></span>
                         </div>
-                        <p class="price-note">Price includes VAT</p>
+                        
                     </div>
 
                     <div class="product-description">
@@ -743,7 +744,7 @@
             }
 
       
-            alert('Contact seller feature will be implemented soon');
+            messageSeller();
         }
 
     
@@ -863,7 +864,8 @@
 
         function openImageModal() {
          
-            alert('Image zoom modal functionality - To be implemented');
+            const img = document.querySelector('.main-image img, #mainImage, .product-main-image img');
+            if (img && img.src) { window.open(img.src, '_blank', 'noopener'); }
         }
 
     
@@ -903,9 +905,10 @@
    
         function updateProductInfo(productData) {
     
-            if (productData.imageUrl) {
-                document.getElementById('mainImage').src = productData.imageUrl;
-            }
+            const mainImage = document.getElementById('mainImage');
+            mainImage.onerror = function () { this.onerror = null; this.src = '/images/no-image.svg'; };
+            mainImage.src = productData.imageUrl || '/images/no-image.svg';
+            mainImage.alt = productData.title || 'Product image';
 
             
             document.getElementById('productTitle').textContent = productData.title;
@@ -920,6 +923,7 @@
             
             if (productData.condition) {
                 document.getElementById('productCondition').textContent = productData.condition;
+                document.getElementById('conditionRow').style.display = '';
             }
 
       
@@ -930,7 +934,7 @@
             }
 
             
-            document.getElementById('productDescription').innerHTML = productData.description || 'No description available';
+            document.getElementById('productDescription').textContent = productData.description || 'No description available';
             
          
             if (productData.brand) {
@@ -954,6 +958,10 @@
             }
 
          
+            if (productData.user) {
+                document.getElementById('sellerName').textContent =
+                    [productData.user.firstName, productData.user.lastName].filter(Boolean).join(' ');
+            }
             if (productData.seller) {
                 document.getElementById('sellerName').textContent = productData.seller.name;
                 if (productData.seller.location) {

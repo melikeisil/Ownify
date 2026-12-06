@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -271,6 +271,7 @@
             }
         }
     </style>
+    <script src="common.js"></script>
 </head>
 <body>
      
@@ -455,25 +456,25 @@ document.head.appendChild(styleSheet);
                 </button>
                 <div class="dropdown-content">
                     <div class="category-item">
-                        <a href="shop.html?category=computer-laptop" class="main-category">Computer & Laptop</a>
+                        <a href="shopPage.html?category=computer-laptop" class="main-category">Computer & Laptop</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=car" class="main-category">Car</a>
+                        <a href="shopPage.html?category=car" class="main-category">Car</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=smartphone" class="main-category">SmartPhone</a>
+                        <a href="shopPage.html?category=smartphone" class="main-category">SmartPhone</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=tv-appliances" class="main-category">TV & Homes Appliances</a>
+                        <a href="shopPage.html?category=tv-appliances" class="main-category">TV & Homes Appliances</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=electronic-accessories" class="main-category">Electronic Accessories</a>
+                        <a href="shopPage.html?category=electronic-accessories" class="main-category">Electronic Accessories</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=house" class="main-category">House</a>
+                        <a href="shopPage.html?category=house" class="main-category">House</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=land" class="main-category">Land</a>
+                        <a href="shopPage.html?category=land" class="main-category">Land</a>
                     </div>
                 </div>
             </div>
@@ -521,6 +522,7 @@ document.head.appendChild(styleSheet);
                     <div class="upload-area" onclick="triggerFileUpload()">
                         <i class="fas fa-image upload-icon"></i>
                     </div>
+                    <p class="upload-hint" style="margin:10px 0 0;font-size:13px;color:#6b7684;text-align:center;">Add at least one photo <span style="color:#d93025;">*</span> · JPG, PNG, WEBP or GIF, up to 6 photos</p>
                     <input type="file" id="imageUpload" style="display: none;" multiple accept="image/*" onchange="handleImageUpload(event)">
 
                     <div class="upload-steps">
@@ -579,15 +581,13 @@ document.head.appendChild(styleSheet);
 
                         <div class="contact-info-box">
                             <h4>Contact Information</h4>
-                            <p><strong>Mehdi</strong></p>
-                            <p>Email: mehdi@example.com</p>
-                            <p>Phone: +1 (555) 123-4567</p>
+                            <p><strong id="contactName">—</strong></p>
+                            <p id="contactEmail"></p>
+                            <p id="contactPhone"></p>
                         </div>
 
                         <div class="action-buttons">
                             <button type="submit" class="btn btn-post">Post</button>
-                            <button type="button" class="btn btn-edit">Edit</button>
-                            <button type="button" class="btn btn-delete">Delete</button>
                         </div>
                     </form>
                 </div>
@@ -659,6 +659,22 @@ window.onload = function() {
     }
   };
 
+// Contact details come from the signed-in account
+window.ownifyUser.then(function (user) {
+    if (!user) { window.location.href = 'signin.html'; return; }
+    document.getElementById('contactName').textContent = [user.name, user.surname].filter(Boolean).join(' ');
+    document.getElementById('contactEmail').textContent = 'Email: ' + (user.email || '');
+    document.getElementById('contactPhone').textContent = user.phone ? 'Phone: ' + user.phone : 'Phone: add it in Settings';
+});
+
+// Categories come from the database so the ids always match
+fetch('/api/categories').then(r => r.ok ? r.json() : []).then(categories => {
+    if (!categories.length) { return; }
+    const select = document.getElementById('category');
+    select.innerHTML = '<option value="">Select Category</option>' +
+        categories.map(c => `<option value="${c.id}">${window.ownifyEscape(c.name)}</option>`).join('');
+}).catch(() => {});
+
 
         function triggerFileUpload() {
             document.getElementById('imageUpload').click();
@@ -716,11 +732,11 @@ window.onload = function() {
         }
 
         function toggleWishlist() {
-            alert('Wishlist functionality');
+            window.location.href = 'wishlist.html';
         }
 
         function viewProfile() {
-            alert('Profile functionality');
+            window.location.href = '/dashboard';
         }
 
       
@@ -735,6 +751,12 @@ window.onload = function() {
 
             if (!title || !category || !price) {
                 alert('Please fill in all required fields (Title, Category, Price)');
+                return;
+            }
+
+            if (imageFiles.length === 0) {
+                alert('Please add at least one photo of your product');
+                document.querySelector('.upload-area')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 return;
             }
 

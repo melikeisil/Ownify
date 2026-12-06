@@ -6,6 +6,17 @@
     <title>Dashboard - Ownify</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="c.css">
+    <script src="common.js"></script>
+    <style>
+        .my-ads{display:grid;gap:10px;margin-bottom:16px}
+        .my-ad{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid #e6e9ee;border-radius:10px;background:#fff}
+        .my-ad img{width:56px;height:56px;object-fit:cover;border-radius:8px;background:#eef1f5}
+        .my-ad-info{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+        .my-ad-info a{color:#1b2a3a;font-weight:600;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .my-ad-info span{color:#6b7684;font-size:13px}
+        .my-ad-delete{border:1px solid #e2b4b4;color:#b42318;background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer}
+        .my-ads-empty{color:#6b7684;margin:0}
+    </style>
 </head>
 <body>
    
@@ -70,25 +81,25 @@
                 </button>
                 <div class="dropdown-content">
                     <div class="category-item">
-                        <a href="shop.html?category=computer-laptop" class="main-category">Computer & Laptop</a>
+                        <a href="shopPage.html?category=computer-laptop" class="main-category">Computer & Laptop</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=car" class="main-category">Car</a>
+                        <a href="shopPage.html?category=car" class="main-category">Car</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=smartphone" class="main-category">SmartPhone</a>
+                        <a href="shopPage.html?category=smartphone" class="main-category">SmartPhone</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=tv-appliances" class="main-category">TV & Homes Appliances</a>
+                        <a href="shopPage.html?category=tv-appliances" class="main-category">TV & Homes Appliances</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=electronic-accessories" class="main-category">Electronic Accessories</a>
+                        <a href="shopPage.html?category=electronic-accessories" class="main-category">Electronic Accessories</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=house" class="main-category">House</a>
+                        <a href="shopPage.html?category=house" class="main-category">House</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=land" class="main-category">Land</a>
+                        <a href="shopPage.html?category=land" class="main-category">Land</a>
                     </div>
                 </div>
             </div>
@@ -154,25 +165,43 @@
 
 <script>
 window.onload = function() {
-  
-  if (localStorage.getItem("isLoggedIn") !== "true") {
-   
-    const fromLogin = document.referrer.includes('/api/login') || 
-                      document.referrer.includes('/login') ||
-                      window.location.href.includes('/dashboard');
-
-    if (!fromLogin) {
-      window.location.href = "signin.html";
-    } else {
-     
-      localStorage.setItem("isLoggedIn", "true");
-    }
-  }
-
-
-  fetchUserInfo();
+  // the server session decides; signed-out visitors go to the sign-in page
+  window.ownifyUser.then(function (user) {
+    if (!user) { window.location.href = 'signin.html'; return; }
+    fetchUserInfo();
+    loadMyAds();
+  });
 }
 
+function loadMyAds() {
+  const list = document.getElementById('my-ads');
+  fetch('/api/products/mine', { credentials: 'include' })
+    .then(r => r.ok ? r.json() : [])
+    .then(items => {
+      if (!items.length) {
+        list.innerHTML = '<p class="my-ads-empty">You have no listings yet.</p>';
+        return;
+      }
+      const esc = window.ownifyEscape;
+      list.innerHTML = items.map(p => `
+        <div class="my-ad" data-id="${p.id}">
+          <img src="${esc(p.imageUrl || '/images/no-image.svg')}" alt="" onerror="this.src='/images/no-image.svg'">
+          <div class="my-ad-info">
+            <a href="productDetail.html?id=${p.id}">${esc(p.title)}</a>
+            <span>₺${Number(p.price).toLocaleString()} · ${esc(p.category ? p.category.name : '')}</span>
+          </div>
+          <button type="button" class="my-ad-delete" onclick="deleteAd(${p.id})">Delete</button>
+        </div>`).join('');
+    });
+}
+
+function deleteAd(id) {
+  if (!confirm('Delete this listing?')) { return; }
+  fetch('/api/products/' + id, { method: 'DELETE', credentials: 'include' })
+    .then(r => r.json())
+    .then(data => { if (data.success) { loadMyAds(); } else { alert(data.error || 'Could not delete listing'); } })
+    .catch(() => alert('Could not delete listing'));
+}
 
 function fetchUserInfo() {
   fetch('/getUserInfo', {
@@ -204,11 +233,7 @@ function fetchUserInfo() {
 
 function logout() {
     if (confirm('Are you sure to logging out ?')) {
-
-
-  localStorage.removeItem("isLoggedIn");
-
-  window.location.href = 'index.html';
+        window.ownifyLogout();
      }
 }
 </script>
@@ -241,8 +266,9 @@ function logout() {
                             </div>
 
                             <div class="ads-content">
+                                <div id="my-ads" class="my-ads"><p class="my-ads-empty">Loading…</p></div>
                                 <div class="ads-actions">
-                                    <button class="edit-profile-btn" onclick="window.location.href='adPosting.html'">EDIT /POST ADS</button>
+                                    <button class="edit-profile-btn" onclick="window.location.href='adPosting.html'">POST A NEW AD</button>
                                 </div>
                             </div>
                         </div>

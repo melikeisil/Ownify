@@ -65,30 +65,35 @@ public class DashboardController {
     }
 
     @PostMapping("/dashboard/update-profile")
-    public String updateProfile(@ModelAttribute User updatedUser, 
-                               HttpSession session, 
-                               RedirectAttributes redirectAttributes) {
+    @ResponseBody
+    public ResponseEntity<?> updateProfile(@RequestParam(required = false) String firstName,
+                                           @RequestParam(required = false) String lastName,
+                                           @RequestParam(required = false) String phone,
+                                           HttpSession session) {
         User user = (User) session.getAttribute("user");
         if (user == null) {
-            return "redirect:/login";
+            return ResponseEntity.status(401).body(Map.of("success", false, "message", "User not logged in"));
         }
-
+        if (phone != null && !phone.isBlank() && !phone.trim().matches("[0-9]+")) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Phone number must contain digits only"));
+        }
         try {
-            // Update user fields
-            user.setFirstName(updatedUser.getFirstName());
-            user.setLastName(updatedUser.getLastName());
-            user.setPhone(updatedUser.getPhone());
-            user.setAddress(updatedUser.getAddress());
-
+            // only overwrite what the form actually sent
+            if (firstName != null && !firstName.isBlank()) {
+                user.setFirstName(firstName.trim());
+            }
+            if (lastName != null && !lastName.isBlank()) {
+                user.setLastName(lastName.trim());
+            }
+            if (phone != null) {
+                user.setPhone(phone.isBlank() ? null : phone.trim());
+            }
             User savedUser = userService.updateUser(user);
             session.setAttribute("user", savedUser);
-
-            redirectAttributes.addFlashAttribute("success", "Profile updated successfully!");
+            return ResponseEntity.ok(Map.of("success", true));
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("error", "Error updating profile: " + e.getMessage());
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Could not update profile"));
         }
-
-        return "redirect:/dashboardSetting";
     }
 
     @PostMapping("/dashboard/change-password")
@@ -125,7 +130,7 @@ public class DashboardController {
         model.addAttribute("userProducts", userProducts);
         model.addAttribute("user", user);
 
-        return "my-products";
+        return "redirect:/dashboard";
     }
 
     @GetMapping("/dashboard/add-product")
@@ -139,7 +144,7 @@ public class DashboardController {
         model.addAttribute("categories", categories);
         model.addAttribute("product", new Product());
 
-        return "adPosting";
+        return "forward:/adPosting.html";
     }
 
     @PostMapping("/dashboard/add-product")

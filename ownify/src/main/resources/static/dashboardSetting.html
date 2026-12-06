@@ -6,6 +6,7 @@
     <title>Settings - Ownify</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="c.css">
+    <script src="common.js"></script>
 </head>
 <body>
 
@@ -68,25 +69,25 @@
                 </button>
                 <div class="dropdown-content">
                     <div class="category-item">
-                        <a href="shop.html?category=computer-laptop" class="main-category">Computer & Laptop</a>
+                        <a href="shopPage.html?category=computer-laptop" class="main-category">Computer & Laptop</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=car" class="main-category">Car</a>
+                        <a href="shopPage.html?category=car" class="main-category">Car</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=smartphone" class="main-category">SmartPhone</a>
+                        <a href="shopPage.html?category=smartphone" class="main-category">SmartPhone</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=tv-appliances" class="main-category">TV & Homes Appliances</a>
+                        <a href="shopPage.html?category=tv-appliances" class="main-category">TV & Homes Appliances</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=electronic-accessories" class="main-category">Electronic Accessories</a>
+                        <a href="shopPage.html?category=electronic-accessories" class="main-category">Electronic Accessories</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=house" class="main-category">House</a>
+                        <a href="shopPage.html?category=house" class="main-category">House</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=land" class="main-category">Land</a>
+                        <a href="shopPage.html?category=land" class="main-category">Land</a>
                     </div>
                 </div>
             </div>
@@ -171,9 +172,10 @@ function loadUserInfo() {
         })
         .then(user => {
         
-            document.getElementById('display-name').value = user.firstName || '';
-            document.getElementById('display-surname').value = user.lastName || '';
+            document.getElementById('display-name').value = user.name || '';
+            document.getElementById('display-surname').value = user.surname || '';
             document.getElementById('email').value = user.email || '';
+            document.getElementById('phone').value = user.phone || '';
         })
         .catch(error => {
             console.error('Error loading user info:', error);
@@ -223,6 +225,14 @@ function updateUserInfo() {
     formData.append('firstName', firstName);
     formData.append('lastName', lastName);
     formData.append('email', email);
+    const phone = document.getElementById('phone').value.trim();
+    if (phone && !/^[0-9]+$/.test(phone)) {
+        showMessage('Phone number must contain digits only', 'error');
+        saveBtn.textContent = originalText;
+        saveBtn.disabled = false;
+        return;
+    }
+    formData.append('phone', phone);
 
     fetch('/dashboard/update-profile', {
         method: 'POST',
@@ -420,9 +430,7 @@ document.head.appendChild(style);
 
 function logout() {
     if (confirm('Are sure to logging out ?')) {
-
-localStorage.removeItem("isLoggedIn");
-  window.location.href = 'index.html';
+        window.ownifyLogout();
 
 
     }
@@ -451,7 +459,12 @@ localStorage.removeItem("isLoggedIn");
 
                             <div class="form-group">
                                 <label for="email">Email</label>
-                                <input type="email" id="email" name="email" value=" " class="form-input">
+                                <input type="email" id="email" name="email" value="" class="form-input" readonly title="Email can't be changed">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="phone">Phone (digits only, shown to signed-in buyers)</label>
+                                <input type="tel" id="phone" name="phone" value="" class="form-input" inputmode="numeric" pattern="[0-9]*" placeholder="5321234567">
                             </div>
 
                             <button class="save-changes-btn">SAVE CHANGES</button>

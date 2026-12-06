@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -417,6 +417,7 @@
             100% { transform: rotate(360deg); }
         }
     </style>
+    <script src="common.js"></script>
 </head>
 <body>
 
@@ -478,25 +479,25 @@
                 </button>
                 <div class="dropdown-content">
                     <div class="category-item">
-                        <a href="shop.html?category=computer-laptop" class="main-category">Computer & Laptop</a>
+                        <a href="shopPage.html?category=computer-laptop" class="main-category">Computer & Laptop</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=car" class="main-category">Car</a>
+                        <a href="shopPage.html?category=car" class="main-category">Car</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=smartphone" class="main-category">SmartPhone</a>
+                        <a href="shopPage.html?category=smartphone" class="main-category">SmartPhone</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=tv-appliances" class="main-category">TV & Homes Appliances</a>
+                        <a href="shopPage.html?category=tv-appliances" class="main-category">TV & Homes Appliances</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=electronic-accessories" class="main-category">Electronic Accessories</a>
+                        <a href="shopPage.html?category=electronic-accessories" class="main-category">Electronic Accessories</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=house" class="main-category">House</a>
+                        <a href="shopPage.html?category=house" class="main-category">House</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=land" class="main-category">Land</a>
+                        <a href="shopPage.html?category=land" class="main-category">Land</a>
                     </div>
                 </div>
             </div>
@@ -686,152 +687,7 @@
 
     <script>
     
-        const sampleProducts = [
-            {
-                id: 1,
-                title: "iPhone 14 Pro Max - 256GB Space Black",
-                category: "SmartPhone",
-                brand: "Apple",
-                price: 32999,
-                oldPrice: 35999,
-                image: "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=300&h=300&fit=crop",
-                rating: 4.8,
-                reviews: 124,
-                location: "Istanbul"
-            },
-            {
-                id: 2,
-                title: "Samsung Galaxy S23 Ultra - 512GB Phantom Black",
-                category: "SmartPhone",
-                brand: "Samsung",
-                price: 28999,
-                oldPrice: null,
-                image: "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=300&h=300&fit=crop",
-                rating: 4.6,
-                reviews: 89,
-                location: "Ankara"
-            },
-            {
-                id: 3,
-                title: "MacBook Pro 14-inch M2 Pro - Space Gray",
-                category: "Computer & Laptop",
-                brand: "Apple",
-                price: 45999,
-                oldPrice: 49999,
-                image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=300&h=300&fit=crop",
-                rating: 4.9,
-                reviews: 256,
-                location: "Istanbul"
-            },
-            {
-                id: 4,
-                title: "Gaming PC - RTX 4080 | i7-13700K | 32GB RAM",
-                category: "Computer & Laptop",
-                brand: "Custom Build",
-                price: 75000,
-                oldPrice: null,
-                image: "https://images.unsplash.com/photo-1587831990711-23ca6441447b?w=300&h=300&fit=crop",
-                rating: 4.7,
-                reviews: 45,
-                location: "Izmir"
-            },
-            {
-                id: 5,
-                title: "Sony 65'' 4K Smart TV - OLED XR-65A80J",
-                category: "TV & Home Appliances",
-                brand: "Sony",
-                price: 42999,
-                oldPrice: 47999,
-                image: "https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=300&h=300&fit=crop",
-                rating: 4.5,
-                reviews: 78,
-                location: "Bursa"
-            },
-            {
-                id: 6,
-                title: "Xiaomi Mi 13 Pro - 256GB Ceramic White",
-                category: "SmartPhone",
-                brand: "Xiaomi",
-                price: 18999,
-                oldPrice: 21999,
-                image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=300&h=300&fit=crop",
-                rating: 4.4,
-                reviews: 156,
-                location: "Antalya"
-            },
-            {
-                id: 7,
-                title: "BMW 3 Series 320i - 2020 Model",
-                category: "Car",
-                brand: "BMW",
-                price: 850000,
-                oldPrice: null,
-                image: "https://images.unsplash.com/photo-1555215695-3004980ad54e?w=300&h=300&fit=crop",
-                rating: 4.6,
-                reviews: 23,
-                location: "Istanbul"
-            },
-            {
-                id: 8,
-                title: "Mercedes C200 AMG - 2021 Model",
-                category: "Car",
-                brand: "Mercedes",
-                price: 920000,
-                oldPrice: 950000,
-                image: "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=300&h=300&fit=crop",
-                rating: 4.8,
-                reviews: 18,
-                location: "Ankara"
-            },
-            {
-                id: 9,
-                title: "Luxury Villa with Sea View - 4+1",
-                category: "House",
-                brand: "Premium",
-                price: 2500000,
-                oldPrice: null,
-                image: "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=300&h=300&fit=crop",
-                rating: 4.9,
-                reviews: 12,
-                location: "Antalya"
-            },
-            {
-                id: 10,
-                title: "Modern Apartment - 3+1 City Center",
-                category: "House",
-                brand: "Standard",
-                price: 750000,
-                oldPrice: 800000,
-                image: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=300&h=300&fit=crop",
-                rating: 4.3,
-                reviews: 31,
-                location: "Istanbul"
-            },
-            {
-                id: 11,
-                title: "Agricultural Land - 5000m2",
-                category: "Land",
-                brand: "Agricultural",
-                price: 250000,
-                oldPrice: null,
-                image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=300&h=300&fit=crop",
-                rating: 4.2,
-                reviews: 8,
-                location: "Izmir"
-            },
-            {
-                id: 12,
-                title: "LG OLED 55'' Smart TV - C3 Series",
-                category: "TV & Home Appliances",
-                brand: "LG",
-                price: 35999,
-                oldPrice: 39999,
-                image: "https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=300&h=300&fit=crop",
-                rating: 4.6,
-                reviews: 94,
-                location: "Bursa"
-            }
-        ];
+
 
         let allProducts = [];
         let filteredProducts = [];
@@ -851,6 +707,7 @@
 
                  
                     initializeFilters();
+                    applyUrlFilters();
                     renderProducts();
                     setupEventListeners();
                 })
@@ -877,25 +734,58 @@
 
                 const products = await response.json();
 
-              
-                allProducts = [...sampleProducts];
-
-               
-                if (products && products.length > 0) {
-                    
-                    allProducts = [...allProducts, ...products];
-                }
+                // Listings come from the database (sample ones are seeded on first start)
+                allProducts = (products || []).map(p => ({
+                    ...p,
+                    category: p.category && typeof p.category === 'object' ? p.category.name : (p.category || 'Uncategorized'),
+                    categoryId: p.category && typeof p.category === 'object' ? p.category.id : null,
+                    price: typeof p.price === 'number' ? p.price : parseFloat(p.price) || 0
+                }));
 
                 
                 filteredProducts = [...allProducts];
 
             } catch (error) {
                 console.error('Error fetching products:', error);
-                allProducts = [...sampleProducts];
-                filteredProducts = [...sampleProducts];
+                allProducts = [];
+                filteredProducts = [];
                 throw error;
             }
         }
+
+        const CATEGORY_SLUGS = {
+            'computer-laptop': 'Computer & Laptop', 'car': 'Car', 'smartphone': 'SmartPhone',
+            'tv-appliances': 'TV & Home Appliances', 'electronic-accessories': 'Electronic Accessories',
+            'house': 'House', 'land': 'Land'
+        };
+        let searchQuery = '';
+
+        function applyUrlFilters() {
+            const params = new URLSearchParams(window.location.search);
+            let categoryName = CATEGORY_SLUGS[params.get('category')] || null;
+            const categoryId = params.get('categoryId');
+            if (!categoryName && categoryId) {
+                const match = allProducts.find(p => String(p.categoryId) === categoryId);
+                categoryName = match ? match.category : null;
+            }
+            if (categoryName) {
+                const box = Array.from(document.querySelectorAll('input[name="category"]')).find(cb => cb.value === categoryName);
+                if (box) { box.checked = true; }
+            }
+            searchQuery = (params.get('search') || '').trim();
+            const input = document.querySelector('.search-input');
+            if (input && searchQuery) { input.value = searchQuery; }
+            filterProducts();
+        }
+
+        // used by common.js when the header search is used on this page
+        window.ownifyApplySearch = function (q) {
+            searchQuery = q.trim();
+            const url = new URL(window.location.href);
+            url.searchParams.set('search', searchQuery);
+            history.replaceState(null, '', url);
+            filterProducts();
+        };
 
         function initializeFilters() {
             updateCategoryFilters();
@@ -1019,8 +909,10 @@
                 const brandMatch = checkedBrands.length === 0 || checkedBrands.includes(product.brand);
                 const locationMatch = checkedLocations.length === 0 || checkedLocations.includes(product.location);
                 const priceMatch = product.price >= minPrice && product.price <= maxPrice;
+                const text = `${product.title || ''} ${product.brand || ''} ${product.description || ''} ${product.category || ''}`.toLowerCase();
+                const searchMatch = !searchQuery || text.includes(searchQuery.toLowerCase());
 
-                return categoryMatch && brandMatch && locationMatch && priceMatch;
+                return categoryMatch && brandMatch && locationMatch && priceMatch && searchMatch;
             });
 
           
@@ -1075,7 +967,7 @@
                 
                 const productImage = product.imageUrls && product.imageUrls.length > 0 
                     ? product.imageUrls[0] 
-                    : (product.imageUrl || 'https://via.placeholder.com/300x300?text=No+Image');
+                    : (product.imageUrl || '/images/no-image.svg');
 
    
                 let productPrice = 0;
@@ -1088,15 +980,15 @@
                 }
 
                
-                const productRating = product.rating || 5.0;
+                const esc = window.ownifyEscape;
                 const productReviews = product.reviews || 0;
-                const productLocation = product.location || 'Unknown location';
+                const productLocation = esc(product.location || 'Unknown location');
                 const productOldPrice = product.oldPrice || null;
 
                 return `
                 <div class="product-card" onclick="viewProduct(${productId})">
                     <div class="product-image">
-                        <img src="${productImage}" alt="${productTitle}" loading="lazy" onerror="this.src='https://via.placeholder.com/300x300?text=No+Image'">
+                        <img src="${esc(productImage)}" alt="${esc(productTitle)}" loading="lazy" onerror="this.src='/images/no-image.svg'">
                         <div class="product-actions">
                             <button class="action-btn" onclick="event.stopPropagation(); addToWishlist(${productId})" title="Add to Wishlist">
                                 <i class="fas fa-heart"></i>
@@ -1107,14 +999,12 @@
                         </div>
                     </div>
                     <div class="product-info">
-                        <div class="product-category">${productCategory}</div>
-                        <div class="product-title">${productTitle}</div>
-                        <div class="product-rating">
-                            <div class="stars">
-                                ${generateStars(productRating)}
-                            </div>
+                        <div class="product-category">${esc(productCategory)}</div>
+                        <div class="product-title">${esc(productTitle)}</div>
+                        ${productReviews > 0 ? `<div class="product-rating">
+                            <div class="stars">${generateStars(product.rating || 0)}</div>
                             <span class="rating-text">(${productReviews} reviews)</span>
-                        </div>
+                        </div>` : ''}
                         <div class="product-price">
                             <span class="current-price">₺${productPrice.toLocaleString()}</span>
                             ${productOldPrice ? `<span class="old-price">₺${productOldPrice.toLocaleString()}</span>` : ''}
@@ -1257,6 +1147,9 @@
             document.getElementById('min-price').value = '';
             document.getElementById('max-price').value = '';
             document.getElementById('sort-select').value = 'default';
+            searchQuery = '';
+            const input = document.querySelector('.search-input');
+            if (input) { input.value = ''; }
 
             filteredProducts = [...allProducts];
             currentPage = 1;
@@ -1349,9 +1242,7 @@
         }
 
         function quickView(id) {
-            console.log('Quick view:', id);
-            
-            showNotification('Quick view feature coming soon!');
+            viewProduct(id);
         }
 
         function showNotification(message, type = 'success') {
