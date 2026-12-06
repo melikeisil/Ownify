@@ -1,98 +1,55 @@
 package com.ownify.Controller;
 
-import com.ownify.Entity.Product;
-import com.ownify.Entity.Category;
-import com.ownify.Service.ProductService;
-import com.ownify.Service.CategoryService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-import jakarta.servlet.http.HttpSession;
-import java.util.List;
+import org.springframework.web.util.UriUtils;
 
+import java.nio.charset.StandardCharsets;
+
+/**
+ * Page routes. The UI is plain static HTML (no template engine), so every
+ * route forwards or redirects to a file in src/main/resources/static.
+ */
 @Controller
 public class HomeController {
-    
-    @Autowired
-    private ProductService productService;
-    
-    @Autowired
-    private CategoryService categoryService;
-    
+
     @GetMapping("/")
     public String home() {
         return "forward:/index.html";
     }
-    
-    @GetMapping("/search")
-    public String search(@RequestParam String q, Model model, HttpSession session) {
-        if (session.getAttribute("user") == null) {
-            return "redirect:/signin";
-        }
-        
-        List<Product> searchResults = productService.searchProducts(q);
-        List<Category> categories = categoryService.getAllCategories();
-        
-        model.addAttribute("searchResults", searchResults);
-        model.addAttribute("categories", categories);
-        model.addAttribute("searchQuery", q);
-        return "shopPage";
-    }
-    
+
     @GetMapping("/shop")
-    public String shop(Model model, HttpSession session) {
-        List<Category> categories = categoryService.getAllCategories();
-        List<Product> products = productService.getAllProducts();
-        
-        model.addAttribute("categories", categories);
-        model.addAttribute("products", products);
-        return "shopPage";
+    public String shop() {
+        return "forward:/shopPage.html";
     }
-    
+
+    @GetMapping("/search")
+    public String search(@RequestParam(defaultValue = "") String q) {
+        return "redirect:/shopPage.html?search=" + UriUtils.encodeQueryParam(q.trim(), StandardCharsets.UTF_8);
+    }
+
     @GetMapping("/category/{id}")
-    public String categoryProducts(@PathVariable Long id, Model model, HttpSession session) {
-        if (session.getAttribute("user") == null) {
-            return "redirect:/signin";
-        }
-        
-        List<Product> products = productService.getProductsByCategoryId(id);
-        Category category = categoryService.getCategoryById(id).orElse(null);
-        List<Category> categories = categoryService.getAllCategories();
-        
-        model.addAttribute("products", products);
-        model.addAttribute("currentCategory", category);
-        model.addAttribute("categories", categories);
-        return "shopPage";
+    public String categoryProducts(@PathVariable Long id) {
+        return "redirect:/shopPage.html?categoryId=" + id;
     }
-    
+
     @GetMapping("/product/{id}")
-    public String productDetail(@PathVariable Long id, Model model, HttpSession session) {
-        if (session.getAttribute("user") == null) {
-            return "redirect:/signin";
-        }
-        
-        Product product = productService.getProductById(id).orElse(null);
-        if (product == null) {
-            return "redirect:/";
-        }
-        
-        model.addAttribute("product", product);
-        return "productDetail";
+    public String productDetail(@PathVariable Long id) {
+        return "redirect:/productDetail.html?id=" + id;
     }
-    
+
     @GetMapping("/about")
     public String about() {
-        return "aboutUs";
+        return "forward:/aboutUs.html";
     }
-    
+
     @GetMapping("/faqs")
     public String faqs() {
-        return "faqs";
+        return "forward:/faqs.html";
     }
-    
+
     @GetMapping("/customer-support")
     public String customerSupport() {
-        return "customerSupport";
+        return "forward:/customerSupport.html";
     }
 }

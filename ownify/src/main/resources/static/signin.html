@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign In - Ownify</title>
     <link rel="stylesheet" href="c.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="common.js"></script>
 </head>
 <body>
 
@@ -80,25 +81,25 @@
                 </button>
                 <div class="dropdown-content">
                     <div class="category-item">
-                        <a href="shop.html?category=computer-laptop" class="main-category">Computer & Laptop</a>
+                        <a href="shopPage.html?category=computer-laptop" class="main-category">Computer & Laptop</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=car" class="main-category">Car</a>
+                        <a href="shopPage.html?category=car" class="main-category">Car</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=smartphone" class="main-category">SmartPhone</a>
+                        <a href="shopPage.html?category=smartphone" class="main-category">SmartPhone</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=tv-appliances" class="main-category">TV & Homes Appliances</a>
+                        <a href="shopPage.html?category=tv-appliances" class="main-category">TV & Homes Appliances</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=electronic-accessories" class="main-category">Electronic Accessories</a>
+                        <a href="shopPage.html?category=electronic-accessories" class="main-category">Electronic Accessories</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=house" class="main-category">House</a>
+                        <a href="shopPage.html?category=house" class="main-category">House</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=land" class="main-category">Land</a>
+                        <a href="shopPage.html?category=land" class="main-category">Land</a>
                     </div>
                 </div>
             </div>
@@ -297,11 +298,23 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 
-window.addEventListener('load', function() {
-    const isLoggedIn = localStorage.getItem("isLoggedIn");
-    if (isLoggedIn === "true") {
-        window.location.href = 'dashboard.html';
-    }
+// Already signed in on the server? go straight to the dashboard
+window.ownifyUser.then(function (user) {
+    if (user) { window.location.href = '/dashboard'; }
+});
+
+// Feedback after a failed sign-in or a fresh registration
+window.addEventListener('DOMContentLoaded', function () {
+    const params = new URLSearchParams(window.location.search);
+    const text = params.has('error') ? 'Invalid email or password. Please try again.'
+               : params.has('registered') ? 'Account created. You can sign in now.' : '';
+    if (!text) { return; }
+    const box = document.createElement('div');
+    box.textContent = text;
+    box.style.cssText = 'margin:0 0 16px;padding:10px 14px;border-radius:8px;font-size:14px;' +
+        (params.has('error') ? 'background:#fdecea;color:#a12622;' : 'background:#e8f6ee;color:#1d6b3a;');
+    const form = document.querySelector('.signin-form');
+    if (form) { form.prepend(box); }
 });
 
 

@@ -19,8 +19,7 @@ public class AuthController {
 
     @GetMapping("/login")
     public String loginPage(Model model) {
-        model.addAttribute("user", new User());
-        return "signin";
+        return "forward:/signin.html";
     }
 
     @PostMapping("/login")
@@ -36,15 +35,13 @@ public class AuthController {
             session.setAttribute("user", user.get());
             return "redirect:/dashboard";
         } else {
-            redirectAttributes.addFlashAttribute("error", "Invalid email or password");
-            return "redirect:/signin";
+            return "redirect:/signin.html?error=1";
         }
     }
 
     @GetMapping("/register")
     public String registerPage(Model model) {
-        model.addAttribute("user", new User());
-        return "signup";
+        return "forward:/signup.html";
     }
 
     @PostMapping("/register")
@@ -55,7 +52,7 @@ public class AuthController {
             user.setId(null);
             userService.registerUser(user);
             redirectAttributes.addFlashAttribute("success", "Registration successful! Please login.");
-            return "redirect:/signin";
+            return "redirect:/signin.html?registered=1";
         } catch (RuntimeException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
             return "redirect:/signup";
@@ -70,13 +67,13 @@ public class AuthController {
 
     @GetMapping("/reset-password")
     public String resetPasswordPage() {
-        return "forgotPass";
+        return "forward:/forgotPass.html";
     }
 
     @PostMapping("/reset-password")
     public String resetPassword(@RequestParam String email, 
                                RedirectAttributes redirectAttributes) {
-        redirectAttributes.addFlashAttribute("success", "Password reset link sent to your email");
-        return "redirect:/signin";
+        // E-mail delivery is not configured yet, so no reset link is sent; the page explains this
+        return "redirect:/forgotPass.html";
     }
 }

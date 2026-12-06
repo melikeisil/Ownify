@@ -37,7 +37,7 @@ public class WishlistController {
         model.addAttribute("wishlistItems", wishlistItems);
         model.addAttribute("user", user);
 
-        return "wishlist";
+        return "forward:/wishlist.html";
     }
 
     @PostMapping("/wishlist/add")
@@ -147,7 +147,7 @@ public class WishlistController {
                 Map<String, Object> productMap = new HashMap<>();
                 productMap.put("id", product.getId());
                 productMap.put("name", product.getTitle());
-                productMap.put("image", product.getImageUrl() != null ? product.getImageUrl() : "https://via.placeholder.com/80x80?text=Product");
+                productMap.put("image", product.getImageUrl() != null ? product.getImageUrl() : "/images/no-image.svg");
                 productMap.put("price", product.getPrice());
                 productMap.put("category", product.getCategory() != null ? product.getCategory().getName() : "Uncategorized");
                 productMap.put("variant", "");

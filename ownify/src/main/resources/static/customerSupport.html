@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -333,6 +333,7 @@
             }
         }
     </style>
+    <script src="common.js"></script>
 </head>
 <body>
     
@@ -393,25 +394,25 @@
                 </button>
                 <div class="dropdown-content">
                     <div class="category-item">
-                        <a href="shop.html?category=computer-laptop" class="main-category">Computer & Laptop</a>
+                        <a href="shopPage.html?category=computer-laptop" class="main-category">Computer & Laptop</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=car" class="main-category">Car</a>
+                        <a href="shopPage.html?category=car" class="main-category">Car</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=smartphone" class="main-category">SmartPhone</a>
+                        <a href="shopPage.html?category=smartphone" class="main-category">SmartPhone</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=tv-appliances" class="main-category">TV & Homes Appliances</a>
+                        <a href="shopPage.html?category=tv-appliances" class="main-category">TV & Homes Appliances</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=electronic-accessories" class="main-category">Electronic Accessories</a>
+                        <a href="shopPage.html?category=electronic-accessories" class="main-category">Electronic Accessories</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=house" class="main-category">House</a>
+                        <a href="shopPage.html?category=house" class="main-category">House</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=land" class="main-category">Land</a>
+                        <a href="shopPage.html?category=land" class="main-category">Land</a>
                     </div>
                 </div>
             </div>
@@ -625,15 +626,15 @@
     <script>
 
         function toggleWishlist() {
-            alert('Wishlist functionality will be implemented');
+            window.location.href = 'wishlist.html';
         }
 
         function viewCart() {
-            alert('Cart functionality will be implemented');
+            window.location.href = 'wishlist.html';
         }
 
         function viewProfile() {
-            alert('Profile functionality will be implemented');
+            window.location.href = '/dashboard';
         }
 
  
@@ -641,7 +642,7 @@
             const searchInput = document.querySelector('.support-search input');
             const query = searchInput.value.trim();
             if (query) {
-                alert('Searching for: ' + query);
+                window.location.href = 'faqs.html';
                 
             }
         });

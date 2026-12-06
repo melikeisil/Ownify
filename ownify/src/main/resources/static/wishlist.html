@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign Up - Ownify</title>
+    <title>Wishlist - Ownify</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="c.css">
   <style>
@@ -276,6 +276,7 @@
         }
 
   </style>
+    <script src="common.js"></script>
 </head>
 <body>
   
@@ -330,25 +331,25 @@
                 </button>
                 <div class="dropdown-content">
                     <div class="category-item">
-                        <a href="shop.html?category=computer-laptop" class="main-category">Computer & Laptop</a>
+                        <a href="shopPage.html?category=computer-laptop" class="main-category">Computer & Laptop</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=car" class="main-category">Car</a>
+                        <a href="shopPage.html?category=car" class="main-category">Car</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=smartphone" class="main-category">SmartPhone</a>
+                        <a href="shopPage.html?category=smartphone" class="main-category">SmartPhone</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=tv-appliances" class="main-category">TV & Homes Appliances</a>
+                        <a href="shopPage.html?category=tv-appliances" class="main-category">TV & Homes Appliances</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=electronic-accessories" class="main-category">Electronic Accessories</a>
+                        <a href="shopPage.html?category=electronic-accessories" class="main-category">Electronic Accessories</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=house" class="main-category">House</a>
+                        <a href="shopPage.html?category=house" class="main-category">House</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=land" class="main-category">Land</a>
+                        <a href="shopPage.html?category=land" class="main-category">Land</a>
                     </div>
                 </div>
             </div>
@@ -477,11 +478,8 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             if (localStorage.getItem('isLoggedIn') !== 'true') {
-                alert('Please log in to view your wishlist');
                 window.location.href = 'signin.html';
-                return;
             }
-            loadWishlistItems();
         });
 
         function loadWishlistItems() {
@@ -525,6 +523,15 @@
 
         function removeFromWishlist(productId) {
             if (confirm('Are you sure you want to remove this item from your wishlist?')) {
+                fetch('/wishlist/remove', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
+                    body: `productId=${encodeURIComponent(productId)}`,
+                    credentials: 'include'
+                })
+                .then(r => r.json())
+                .then(data => {
+                    if (!data.success) { showNotification(data.message || 'Could not remove item', 'error'); return; }
                 const row = document.querySelector(`tr[data-product-id="${productId}"]`);
                 if (row) {
                     row.style.transition = 'all 0.3s ease';
@@ -538,6 +545,8 @@
                         showNotification('Item removed from wishlist successfully', 'success');
                     }, 300);
                 }
+                })
+                .catch(() => showNotification('Could not remove item', 'error'));
             }
         }
 
@@ -685,14 +694,14 @@
             row.innerHTML = `
                 <td>
                     <div class="product-info">
-                        <img src="${item.image}" alt="${item.name}" class="product-image">
+                        <img src="${window.ownifyEscape(item.image)}" alt="${window.ownifyEscape(item.name)}" class="product-image" onerror="this.src='/images/no-image.svg'">
                         <div class="product-details">
-                            <h4>${item.name}</h4>
-                            <p>${item.category} | ${item.variant}</p>
+                            <h4>${window.ownifyEscape(item.name)}</h4>
+                            <p>${window.ownifyEscape(item.category)}</p>
                         </div>
                     </div>
                 </td>
-                <td class="price">$${item.price}</td>
+                <td class="price">₺${Number(item.price).toLocaleString()}</td>
                 <td>
                     <span class="stock-status ${item.inStock ? 'in-stock' : 'out-of-stock'}">
                         ${item.inStock ? 'In Stock' : 'Out of Stock'}
@@ -723,11 +732,11 @@
         }
 
         function viewCart() {
-            window.location.href = '/cart';
+            window.location.href = 'wishlist.html';
         }
 
         function viewProfile() {
-            window.location.href = '/profile';
+            window.location.href = '/dashboard';
         }
 
       

@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
  
     function showSearchResults(query) {
-        alert(`Searching for: "${query}"\nThis would show search results in a real application.`);
+        window.location.href = 'shopPage.html?search=' + encodeURIComponent(query);
     }
     
  
@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const categoryItems = document.querySelectorAll('.main-category');
         categoryItems.forEach(item => {
             item.addEventListener('click', function(e) {
-                e.preventDefault();
+                // let the link open the shop filtered by this category
                 const categoryName = this.textContent;
                 console.log('Selected category:', categoryName);
                 dropdownContent.style.display = 'none';
@@ -71,18 +71,11 @@ document.addEventListener('DOMContentLoaded', function() {
     const heartIcon = document.querySelector('.fa-heart');
     const commentIcon = document.querySelector('.fa-comment');
     
-    if (heartIcon) {
-        heartIcon.addEventListener('click', function() {
-            this.classList.toggle('fas');
-            this.classList.toggle('far');
-            console.log('Wishlist toggled');
-        });
-    }
+    // the header heart opens the wishlist (handled in common.js)
     
     if (commentIcon) {
         commentIcon.addEventListener('click', function() {
-            console.log('Messages clicked');
-            alert('Messages feature would open here');
+            window.location.href = 'messaging.html';
         });
     }
     
@@ -94,8 +87,9 @@ document.addEventListener('DOMContentLoaded', function() {
             const productTitle = card.querySelector('.product-title, .product-title-small, .product-title-right');
             const productName = productTitle ? productTitle.textContent : 'this product';
             
-            console.log('Shop now clicked for:', productName);
-            showProductDetails(productName);
+            // open the shop on the matching category instead of a mock checkout
+            const isPhone = /pixel|smartphone|phone/i.test(card.textContent);
+            window.location.href = 'shopPage.html?category=' + (isPhone ? 'smartphone' : 'electronic-accessories');
         });
     });
     
@@ -200,8 +194,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 platform = 'Twitter';
             }
             
-            console.log(`Opening ${platform}`);
-            alert(`This would open ${platform} in a real application.`);
+            // Ownify has no social accounts yet; the icons stay decorative
         });
     });
     
