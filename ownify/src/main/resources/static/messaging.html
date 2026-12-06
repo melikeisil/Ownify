@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign Up - Ownify</title>
+    <title>Messages - Ownify</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="c.css">
     <style>
@@ -177,7 +177,15 @@
 
 
 
+        .chat-empty{color:#6b7684;text-align:center;margin:40px 20px;font-size:14px}
+        .conversation{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:0;border-bottom:1px solid #eef0f3;background:none;text-align:left;cursor:pointer;font:inherit}
+        .conversation:hover{background:#f6f8fa}
+        .conversation-avatar{width:38px;height:38px;border-radius:50%;background:#8b4513;color:#fff;display:grid;place-items:center;font-weight:600;flex:none}
+        .conversation-text{flex:1;display:flex;flex-direction:column;min-width:0}
+        .conversation-text small{color:#6b7684;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .conversation-time{color:#9aa3ad;font-size:12px;flex:none}
     </style>
+    <script src="common.js"></script>
 </head>
 <body>
 
@@ -239,25 +247,25 @@
                 </button>
                 <div class="dropdown-content">
                     <div class="category-item">
-                        <a href="shop.html?category=computer-laptop" class="main-category">Computer & Laptop</a>
+                        <a href="shopPage.html?category=computer-laptop" class="main-category">Computer & Laptop</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=car" class="main-category">Car</a>
+                        <a href="shopPage.html?category=car" class="main-category">Car</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=smartphone" class="main-category">SmartPhone</a>
+                        <a href="shopPage.html?category=smartphone" class="main-category">SmartPhone</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=tv-appliances" class="main-category">TV & Homes Appliances</a>
+                        <a href="shopPage.html?category=tv-appliances" class="main-category">TV & Homes Appliances</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=electronic-accessories" class="main-category">Electronic Accessories</a>
+                        <a href="shopPage.html?category=electronic-accessories" class="main-category">Electronic Accessories</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=house" class="main-category">House</a>
+                        <a href="shopPage.html?category=house" class="main-category">House</a>
                     </div>
                     <div class="category-item">
-                        <a href="shop.html?category=land" class="main-category">Land</a>
+                        <a href="shopPage.html?category=land" class="main-category">Land</a>
                     </div>
                 </div>
             </div>
@@ -285,7 +293,7 @@
     <div class="breadcrumb-section">
         <div class="container">
             <div class="breadcrumb">
-                <a href="#"><i class="fas fa-home"></i> Home</a>
+                <a href="index.html"><i class="fas fa-home"></i> Home</a>
                 <span class="breadcrumb-separator">></span>
                 <a href="shopPage.html">Products</a>
                 <span class="breadcrumb-separator">></span>
@@ -307,7 +315,6 @@
             <div class="menu-dots">⋯</div>
         </div>
 
-        <div class="date-divider">Today</div>
 
         <div class="messages" id="messagesContainer">
         </div>
@@ -378,46 +385,136 @@
         </div>
     </footer> 
 <script>
-        function sendMessage() {
-            const input = document.getElementById('messageInput');
-            const message = input.value.trim();
-            
-            if (message) {
-                const messagesContainer = document.getElementById('messagesContainer');
-                const now = new Date();
-                const timeString = now.toLocaleTimeString('en-US', { 
-                    hour: 'numeric', 
-                    minute: '2-digit',
-                    hour12: true 
-                });
+        // Ownify messages: stored on the server, refreshed every few seconds
+        const esc = window.ownifyEscape;
+        const container = document.getElementById('messagesContainer');
+        const input = document.getElementById('messageInput');
+        const inputBar = document.querySelector('.message-input-container');
+        let partnerId = null;
+        let pollTimer = null;
+        let lastCount = -1;
 
-                const messageElement = document.createElement('div');
-                messageElement.className = 'message right';
-                messageElement.innerHTML = `
-                    <div class="user-avatar-icon">👤</div>
-                    <div class="message-content">
-                        <div class="message-bubble">${message}</div>
-                        <div class="message-time">${timeString} ✓✓</div>
-                    </div>
-                `;
-
-                messagesContainer.appendChild(messageElement);
-                input.value = '';
-            
-                messagesContainer.scrollTop = messagesContainer.scrollHeight;
-            }
+        function timeLabel(iso) {
+            const d = new Date(iso);
+            return isNaN(d) ? '' : d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
         }
 
-        document.getElementById('messageInput').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                sendMessage();
-            }
-        });
+        function dayLabel(iso) {
+            const d = new Date(iso);
+            if (isNaN(d)) { return ''; }
+            const today = new Date(); const yesterday = new Date(); yesterday.setDate(today.getDate() - 1);
+            if (d.toDateString() === today.toDateString()) { return 'Today'; }
+            if (d.toDateString() === yesterday.toDateString()) { return 'Yesterday'; }
+            return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+        }
 
-        
-        document.addEventListener('DOMContentLoaded', function() {
-            const messagesContainer = document.getElementById('messagesContainer');
-            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        function setHeader(name) {
+            document.querySelector('.chat-header .username').textContent = name;
+            document.querySelector('.chat-header .avatar').textContent = (name || '?').trim().charAt(0).toUpperCase() || '?';
+        }
+
+        function showConversations() {
+            partnerId = null;
+            clearInterval(pollTimer);
+            setHeader('Your conversations');
+            inputBar.style.display = 'none';
+            fetch('/api/messages/conversations', { credentials: 'include' })
+                .then(r => r.ok ? r.json() : [])
+                .then(list => {
+                    if (!list.length) {
+                        container.innerHTML = '<p class="chat-empty">No conversations yet. Open a listing and choose <strong>Message Seller</strong> to start one.</p>';
+                        return;
+                    }
+                    container.innerHTML = list.map(c => `
+                        <button type="button" class="conversation" onclick="openConversation(${Number(c.userId)})">
+                            <span class="conversation-avatar">${esc((c.name || '?').charAt(0).toUpperCase())}</span>
+                            <span class="conversation-text"><b>${esc(c.name)}</b><small>${esc(c.lastMessage)}</small></span>
+                            <span class="conversation-time">${esc(dayLabel(c.createdAt) === 'Today' ? timeLabel(c.createdAt) : dayLabel(c.createdAt))}</span>
+                        </button>`).join('');
+                });
+        }
+
+        function renderConversation(data) {
+            setHeader(data.partner.name);
+            if (data.messages.length === lastCount) { return; }
+            lastCount = data.messages.length;
+            let lastDay = '';
+            container.innerHTML = data.messages.length ? data.messages.map(m => {
+                const day = dayLabel(m.createdAt);
+                const divider = day !== lastDay ? `<div class="date-divider">${esc(day)}</div>` : '';
+                lastDay = day;
+                return divider + `
+                <div class="message ${m.mine ? 'right' : 'left'}">
+                    <div class="user-avatar-icon">👤</div>
+                    <div class="message-content">
+                        <div class="message-bubble">${esc(m.content)}</div>
+                        <div class="message-time">${esc(timeLabel(m.createdAt))}</div>
+                    </div>
+                </div>`;
+            }).join('') : '<p class="chat-empty">Say hello to start the conversation.</p>';
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function loadConversation() {
+            if (!partnerId) { return; }
+            fetch('/api/messages/with/' + partnerId, { credentials: 'include' })
+                .then(r => r.ok ? r.json() : Promise.reject(r.status))
+                .then(renderConversation)
+                .catch(() => { container.innerHTML = '<p class="chat-empty">This conversation could not be loaded.</p>'; });
+        }
+
+        function openConversation(userId) {
+            partnerId = userId;
+            lastCount = -1;
+            inputBar.style.display = '';
+            const url = new URL(window.location.href);
+            url.search = '?with=' + userId;
+            history.replaceState(null, '', url);
+            loadConversation();
+            clearInterval(pollTimer);
+            pollTimer = setInterval(loadConversation, 4000);
+            input.focus();
+        }
+
+        function sendMessage() {
+            const content = input.value.trim();
+            if (!content || !partnerId) { return; }
+            input.value = '';
+            fetch('/api/messages', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'include',
+                body: JSON.stringify({ receiverId: partnerId, content: content })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (!data.success) { alert(data.error || 'Message could not be sent'); input.value = content; return; }
+                loadConversation();
+            })
+            .catch(() => { alert('Message could not be sent'); input.value = content; });
+        }
+
+        input.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') { sendMessage(); }
+        });
+        document.querySelector('.chat-header .menu-dots').addEventListener('click', showConversations);
+        document.querySelector('.chat-header .menu-dots').style.cursor = 'pointer';
+        document.querySelector('.chat-header .menu-dots').title = 'All conversations';
+
+        window.ownifyUser.then(function (user) {
+            if (!user) { window.location.href = 'signin.html'; return; }
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('with')) {
+                openConversation(Number(params.get('with')));
+            } else if (params.get('productId')) {
+                // "Message Seller" from a listing
+                fetch('/api/products/' + encodeURIComponent(params.get('productId')) + '/seller-id')
+                    .then(r => r.ok ? r.json() : Promise.reject())
+                    .then(d => openConversation(Number(d.sellerId)))
+                    .catch(showConversations);
+            } else {
+                showConversations();
+            }
         });
 
 document.addEventListener('DOMContentLoaded', function() {

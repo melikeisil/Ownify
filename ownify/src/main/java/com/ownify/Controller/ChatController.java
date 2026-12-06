@@ -20,10 +20,9 @@ public class ChatController {
     public String messagingPage(HttpSession session, Model model) {
         User user = (User) session.getAttribute("user");
         if (user == null) {
-            return "redirect:/signin";
+            return "redirect:/signin.html";
         }
-        model.addAttribute("user", user);
-        return "messaging";
+        return "forward:/messaging.html";
     }
 
     @MessageMapping("/chat")
